@@ -1,57 +1,168 @@
-# kawamataryo's resume
+# Markdown職務経歴書ツール
 
-[![textlint](https://img.shields.io/github/workflow/status/kawamataryo/resume/lint%20text?label=textlint&logo=github&color=yellow)](https://github.com/kawamataryo/resume/actions?query=workflow%3A%22lint+text%22)
-[![build pdf](https://img.shields.io/github/workflow/status/kawamataryo/resume/build-pdf?label=build%20pdf&logo=github)](https://github.com/kawamataryo/resume/actions?query=workflow%3A%22build+pdf%22)
-[![create issue](https://img.shields.io/github/workflow/status/kawamataryo/resume/create%20issue?label=create%20issue&logo=github&color=orange)](https://github.com/kawamataryo/resume/actions?query=workflow%3A%22create+issue%22)
-[![release date](https://img.shields.io/github/release-date/kawamataryo/resume?color=blue&logo=github)](https://github.com/kawamataryo/resume/releases)
+Markdownに記載した経歴を、A4・ページ番号付きの日本語PDFに変換します。
+日本語フォントを同梱しているため、フォントのインストールや指定は不要です。
+Chromeなどのブラウザーも必要ありません。
 
-[ English | [日本語](https://github.com/kawamataryo/resume/blob/master/README.ja.md) ]
+## はじめに
 
-## Data
+Node.js 18以降とnpmを使用します。リポジトリのルートで実行してください。
 
-- [GitHub Pages](https://kawamataryo.github.io/resume/)  
-- [PDF](https://github.com/kawamataryo/resume/releases)  
-- [File](https://github.com/kawamataryo/resume/blob/master/docs/README.md)  
-## Features
+```sh
+# 初回のみ、依存パッケージをインストール
+npm ci
 
-### 💅 Lint text
-
-Automatic proofreading with [textlint](https://github.com/textlint/textlint).
-
-```
-$ yarn lint --fix
-```
-It is also automatically executed when pre-commit by [husky](https://github.com/typicode/husky).  
-proofreading rules are set with `.textlintrc`.
-
-
-
-### 📝 Convert Markdown to PDF
-
-You can generate PDF with [md-to-pdf](https://www.npmjs.com/package/md-to-pdf).
-
-
-```
-$ yarn build:pdf
+# 職務経歴書のPDFを生成
+npm run build:pdf -- docs/INPUT.md
 ```
 
-The output PDF can be styled as you like with CSS. Edit the `pdf-configs/style.css`.  
+入力Markdownは引数で指定します。上の例では [docs/INPUT.md](docs/INPUT.md) を読み込み、`output/pdf/resume.pdf` に出力します。
+入力ファイルを省略するとエラーになります。出力先は `--output` で変更できます。
+出力ディレクトリは自動で作成し、再実行するとPDFを更新します。
+バッジ画像を含まない原稿は、依存パッケージのインストール後、ネットワーク接続なしで生成できます。`img.shields.io` のバッジは、未保存のものだけ生成時に取得します。
 
-### 🛠 Create release
+## 経歴を更新する
 
-When you push with a `v**` tag, GitHub Actions will run the build, generate the PDF, create a Release, and register the PDF to Assets.
+1. `docs/INPUT.md` をエディターで開きます。
+2. 職歴やスキルなどを編集して保存します。
+3. `npm run build:pdf -- docs/INPUT.md` を実行し、生成したPDFを確認します。
 
+保存するたびに自動生成したい場合は、次のコマンドを実行してください。
+
+```sh
+npm run watch -- docs/INPUT.md
 ```
-$ git commit -m "add job"
-$ git tag v1.0
-$ git push origin --tags
+
+起動時にPDFを生成し、その後は入力Markdownと `pdf-config.json` の変更を監視します。
+終了は Ctrl+C です。生成に失敗しても前回のPDFを保持し、次の保存時に再試行します。
+
+職歴を追加するときは、既存の案件のまとまりをコピーし、期間・概要・担当内容・使用技術・体制・成果を更新してください。
+本文の補完や文章の自動生成は行いません。
+
+### 所属会社とプロジェクトの構成
+
+`職務経歴詳細` では、会社をレベル3見出し（`###`）、各案件をレベル4見出し（`####`）にします。
+会社ごとに在籍期間と参画案件の一覧表を置き、その下に案件の詳細を記載します。
+
+```md
+## 職務経歴詳細
+
+### 所属会社名
+
+**在籍期間：YYYY/MM〜現在**
+
+**参画プロジェクト一覧**
+
+| 参画期間 | プロジェクト |
+| --- | --- |
+| YYYY/MM〜現在 | プロジェクト名 |
+
+#### プロジェクト名（YYYY/MM〜現在）
+
+- **プロジェクト概要**
+    - 案件の概要を記載
+- **担当した作業**
+    - 担当内容を記載
 ```
 
-### 📆 Remind update
+PDFでは会社名を帯で表示し、次の会社は新しいページから始めます。
+案件詳細が複数ページに続くときは、ページ上部にも所属会社名を表示します。
+案件を追加・変更した場合は、その会社の一覧表も合わせて更新してください。
+AI活用経験や副業など会社をまたぐ項目は、別のレベル2見出し（`##`）にまとめます。
 
-Automatically generate issues every three months with GitHub Actions Schedules triggers to prompt you to update your resume.
+### 提出先ごとに内容を分ける
 
-To change the duration or stop the job, edit `.github/workflows/create-issue.yml`.  
-To change the issue contents, edit `.github/ISSUE_TEMPLATE.md`.
+Markdownを別名で保存し、入力と出力を指定します。
 
+```sh
+npm run build:pdf -- docs/application.md --output output/pdf/application.pdf
+```
 
+保存監視にも入力と出力を指定できます。
+
+```sh
+npm run watch -- docs/application.md --output output/pdf/application.pdf
+```
+
+相対パスはコマンドを実行したディレクトリが基準です。
+入力は `.md`、出力は `.pdf` を指定してください。
+入力は `--input docs/INPUT.md` の形式でも指定できます。同時に複数の入力は指定できません。
+
+## 見た目を調整する
+
+[pdf-config.json](pdf-config.json) を編集します。変更は次回生成時に反映されます。
+
+| 設定 | 内容 | 初期値 |
+| --- | --- | --- |
+| `fontSize` | 本文の文字サイズ | `9.5` |
+| `lineGap` | 行間の追加幅 | `4` |
+| `margin` | 上・左・右の余白 | `51` |
+| `bottomMargin` | 下の余白 | `57` |
+| `textColor` | 本文の色 | `#202a35` |
+| `accentColor` | セクションの罫線・会社見出しの色 | `#34495e` |
+| `headingSizes` | 見出しレベル1〜6の文字サイズ | `[22, 14, 11.5, 10.5, 10, 9.5]` |
+
+サイズと余白の単位はポイント（72pt = 1インチ）です。
+セクションの順序は入力Markdownに従います。
+
+### 対応する記法
+
+- 見出し、段落、太字、斜体、取り消し線
+- 番号付き・番号なしの箇条書き、入れ子のリスト
+- Markdownの表
+- リンク、コードブロック、水平線
+- HTML内の段落・リンク・画像の代替テキスト
+
+段落に並んだ `img.shields.io` のバッジはPNGを取得して描画します。取得結果は `.cache/badges` に保存し、同じバッジの再生成では通信しません。取得に失敗したバッジと、それ以外の画像は代替テキストで表示します。CSSや任意のHTMLレイアウトには対応していません。
+表のセルは文字列として描画するため、セル内の太字、クリック可能なリンク、バッジ画像は反映されません。
+アカウント情報などは、通常のMarkdownリンクで記載するとクリックできます。
+
+## 日本語フォント
+
+**Noto Sans CJK JP** を [assets/fonts/](assets/fonts/README.md) に同梱しています。
+OSのフォントを参照せず、必要な文字をPDFへ埋め込みます。通常は設定不要です。
+配布元・バージョン・著作権表示は [フォントの説明](assets/fonts/README.md)、ライセンス全文は [OFL.txt](assets/fonts/OFL.txt) を参照してください。
+
+### フォントが見つからないエラーが出る場合
+
+`日本語フォントが見つかりません: /path/to/font.ttf` と表示される場合、例示用のパスが環境変数に設定されています。
+フォント指定を解除し、同梱フォントで生成してください（macOS・Linuxなどのシェル）。
+
+```sh
+unset RESUME_FONT RESUME_FONT_NAME
+npm run build:pdf -- docs/INPUT.md
+```
+
+同じエラーが再発する場合は、実行コマンドやシェルの設定ファイルに残っている `RESUME_FONT` の設定も取り除いてください。
+同梱フォントが見つからない場合は、リポジトリの `assets/fonts/` を復元してください。
+
+### 任意のフォントに変更する場合
+
+別の日本語対応TTF/OTFを使用したい場合のみ、`RESUME_FONT` に実在するフォントファイルのパスを設定します。
+TTCなどのフォントコレクションには、`RESUME_FONT_NAME` で内部のフォント名も指定してください。
+指定したファイルが見つからない場合はエラーになります。通常の生成では、これらの環境変数の設定は不要です。
+
+## ファイル構成
+
+| ファイル | 用途 |
+| --- | --- |
+| `docs/INPUT.md` | 通常編集する職務経歴書の入力 |
+| `docs/history.md` | 旧入力の経歴を保持した資料。通常の生成には使用しない |
+| `output/pdf/resume.pdf` | 既定の生成先 |
+| `resume.js` | コマンド実行、保存監視、出力ファイルの更新 |
+| `pdf-renderer.js` | Markdownの解析とPDFKitによる描画 |
+| `pdf-config.json` | レイアウト設定 |
+| `assets/fonts/` | 同梱フォントとライセンス |
+| `test/resume.test.js` | 自動テスト |
+
+PDFはGit管理対象外です。経歴はMarkdownで管理してください。
+追跡済みのMarkdownの変更内容は `git diff -- docs/INPUT.md` で確認できます。
+
+## テスト
+
+```sh
+npm test
+```
+
+入力引数の必須指定・重複・拡張子の検証、生成失敗時の出力保持、同梱フォントとリンクの埋め込み、長文・表の改ページ、フォント指定エラー、保存監視を検証します。
+PDF生成と保存監視のテストは、実際にPDFを生成して確認します。

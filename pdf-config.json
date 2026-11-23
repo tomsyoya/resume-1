@@ -1,0 +1,9 @@
+{
+  "fontSize": 9.5,
+  "lineGap": 4,
+  "margin": 51,
+  "bottomMargin": 57,
+  "textColor": "#202a35",
+  "accentColor": "#34495e",
+  "headingSizes": [22, 14, 11.5, 10.5, 10, 9.5]
+}
